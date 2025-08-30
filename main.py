@@ -1,21 +1,26 @@
 import asyncio
 import aiohttp
 import datetime
+from more_itertools import chunked
 
 
-async def get_people(person_id: int):
-    with aiohttp.ClientSession() as http_session:
-        response = http_session.get(f"https://www.swapi.tech/api/people/{person_id}/")
+MAX_REQUESTS = 5
+
+async def get_people(person_id: int, http_session):
+        response = await http_session.get(f"https://www.swapi.tech/api/people/{person_id}/")
         json_data = await response.json()
+
+        return json_data
 
 
 # ТОЧКА ВХОДА
 async def main():
-    coro_1 = get_people(1)
-    coro_2 = get_people(2)
-    coro_3 = get_people(3)
-    result = await asyncio.gather(coro_1, coro_2, coro_3)
-    print(result)
+    async with aiohttp.ClientSession() as http_session:
+        for chunk in chunked(range(1, 85), MAX_REQUESTS):
+            coros_list = [get_people(chunk_id, http_session) for chunk_id in chunk] 
+            results = await asyncio.gather(*coros_list)
+            
+            print(results)
 
 
 # Запускаем цикл событий
