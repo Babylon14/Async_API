@@ -6,7 +6,7 @@ async def init_orm():
     async with engine.begin() as conn:
         try:
             print("Создаем таблицы...")
-            await conn.run_sync(Base.metadata.create_all())
+            await conn.run_sync(Base.metadata.create_all)
             print("Таблицы успешно созданы!")
         except Exception as err:
             print(f"Ошибка при создании таблиц: {err}")
@@ -18,7 +18,7 @@ async def drop_orm():
     try:
         async with engine.begin() as conn:
             print("Удаляем таблицы...")
-            await conn.run_sync(Base.metadata.drop_all())
+            await conn.run_sync(Base.metadata.drop_all)
             print("Таблицы были удалены!")
     except Exception as err:
         print(f"Ошибка при удаления таблиц: {err}")
